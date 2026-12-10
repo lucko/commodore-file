@@ -48,7 +48,7 @@ public interface Token {
         }
 
         public String getString() {
-            return string;
+            return this.string;
         }
     }
 }

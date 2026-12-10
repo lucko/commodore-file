@@ -51,17 +51,17 @@ abstract class AbstractIterator<T> implements Iterator<T> {
     protected abstract T computeNext() throws Exception;
 
     protected final T endOfData() {
-        state = State.DONE;
+        this.state = State.DONE;
         return null;
     }
 
     @Override
     public final boolean hasNext() {
-        if (state == State.FAILED) {
+        if (this.state == State.FAILED) {
             throw new IllegalStateException();
         }
 
-        switch (state) {
+        switch (this.state) {
             case DONE:
                 return false;
             case READY:
@@ -72,14 +72,14 @@ abstract class AbstractIterator<T> implements Iterator<T> {
     }
 
     private boolean tryToComputeNext() {
-        state = State.FAILED; // temporary pessimism
+        this.state = State.FAILED; // temporary pessimism
         try {
-            next = computeNext();
+            this.next = computeNext();
         } catch (Exception e) {
             throw new RuntimeException("Exception whilst computing next value", e);
         }
-        if (state != State.DONE) {
-            state = State.READY;
+        if (this.state != State.DONE) {
+            this.state = State.READY;
             return true;
         }
         return false;
@@ -90,9 +90,9 @@ abstract class AbstractIterator<T> implements Iterator<T> {
         if (!hasNext()) {
             throw new NoSuchElementException();
         }
-        state = State.NOT_READY;
-        T result = next;
-        next = null;
+        this.state = State.NOT_READY;
+        T result = this.next;
+        this.next = null;
         return result;
     }
 
@@ -100,6 +100,6 @@ abstract class AbstractIterator<T> implements Iterator<T> {
         if (!hasNext()) {
             throw new NoSuchElementException();
         }
-        return next;
+        return this.next;
     }
 }

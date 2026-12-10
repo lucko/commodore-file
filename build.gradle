@@ -1,96 +1,61 @@
 plugins {
-    id 'java'
-    id 'maven'
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.kyori.indra.publishing.sonatype' version '4.1.0'
+    id 'net.kyori.indra.publishing' version '4.1.0'
 }
 
-group 'me.lucko'
-version '1.1-SNAPSHOT'
+group = 'me.lucko'
+version = '1.1-SNAPSHOT'
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+java {
+    withSourcesJar()
+    withJavadocJar()
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 8
 }
 
 repositories {
     mavenCentral()
-    maven { url 'https://libraries.minecraft.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
 }
 
 dependencies {
-    compile 'com.mojang:brigadier:1.0.17'
+    api 'com.mojang:brigadier:1.3.11'
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Only used occasionally for deployment - not needed for normal builds.
-/*
-apply plugin: 'signing'
-javadoc {
-    options.encoding = 'UTF-8'
-    options.charSet = 'UTF-8'
-    options.links(
-            'https://docs.oracle.com/javase/8/docs/api/'
-    )
-    options.addStringOption('Xdoclint:none', '-quiet')
+test {
+    useJUnitPlatform()
 }
-task javadocJar(type: Jar, dependsOn: javadoc) {
-    classifier 'javadoc'
-    from javadoc.destinationDir
-}
-task sourcesJar(type: Jar) {
-    classifier 'sources'
-    from sourceSets.main.allSource
-}
-artifacts {
-    archives javadocJar
-    archives sourcesJar
-}
-signing {
-    useGpgCmd()
-    sign configurations.archives
-}
-uploadArchives {
-    repositories {
-        mavenDeployer {
 
-            beforeDeployment { MavenDeployment deployment -> signing.signPom(deployment) }
-            repository(url: 'https://oss.sonatype.org/service/local/staging/deploy/maven2/') {
-                authentication(userName: sonatypeUsername, password: sonatypePassword)
-            }
-            //repository(url: 'https://nexus.lucko.me/repository/maven-snapshots/') {
-            //    authentication(userName: luckoNexusUsername, password: luckoNexusPassword)
-            //}
-            pom {
-                project {
-                    name 'commodore-file'
-                    description 'The commodore file format'
-                    url 'https://github.com/lucko/commodore-file'
-                    licenses {
-                        license {
-                            name 'MIT'
-                            url 'https://opensource.org/licenses/MIT'
-                        }
-                    }
-                    developers {
-                        developer {
-                            id 'lucko'
-                            name 'Luck'
-                            url 'https://lucko.me'
-                            email 'git@lucko.me'
-                        }
-                    }
-                    scm {
-                        connection 'scm:git:https://github.com/lucko/commodore-file.git'
-                        developerConnection 'scm:git:git@github.com:lucko/commodore-file.git'
-                        url 'https://github.com/lucko/commodore-file'
-                    }
-                    issueManagement {
-                        system 'GitHub'
-                        url 'https://github.com/lucko/commodore-file/issues'
-                    }
+indra {
+    github("lucko", "commodore-file") {
+        ci(true)
+    }
+    mitLicense()
+    configurePublications {
+        from components.java
+        pom {
+            developers {
+                developer {
+                    id = 'Luck'
+                    url = 'https://lucko.me'
                 }
             }
         }
     }
+    signWithKeyFromProperties("signingKey", "signingPassword")
 }
-*/

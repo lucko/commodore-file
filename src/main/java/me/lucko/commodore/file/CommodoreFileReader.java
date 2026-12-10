@@ -78,17 +78,19 @@ public class CommodoreFileReader {
      * @param reader a reader for the file
      * @param <S> the command node sender type
      * @return the command node
-     * @throws IOException if an error occurs whilst reading the file
-     * @throws RuntimeException if an error occurs whilst lexing or parsing the file
+     * @throws IOException if an error occurs whilst reading, lexing or parsing the file
      */
     public <S> LiteralCommandNode<S> parse(Reader reader) throws IOException {
         try {
-            return new Parser<S>(new Lexer(reader), argumentTypeParsers).parse();
+            return new Parser<S>(new Lexer(reader), this.argumentTypeParsers).parse();
         } catch (ParseException e) {
-            if (e.getCause() instanceof IOException) {
-                throw ((IOException) e.getCause());
-            }
             throw new IOException(e);
+        } catch (RuntimeException e) {
+            // the lexer reports errors lazily via an iterator, which wraps them
+            if (e.getCause() instanceof ParseException) {
+                throw new IOException(e.getCause());
+            }
+            throw e;
         }
     }
 
@@ -98,11 +100,10 @@ public class CommodoreFileReader {
      * @param inputStream an inputStream for the file
      * @param <S> the command node sender type
      * @return the command node
-     * @throws IOException if an error occurs whilst reading the file
-     * @throws RuntimeException if an error occurs whilst lexing or parsing the file
+     * @throws IOException if an error occurs whilst reading, lexing or parsing the file
      */
     public <S> LiteralCommandNode<S> parse(InputStream inputStream) throws IOException {
-        try (InputStreamReader reader = new InputStreamReader(inputStream)) {
+        try (InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
             return parse(reader);
         }
     }
@@ -113,8 +114,7 @@ public class CommodoreFileReader {
      * @param path the path to the file
      * @param <S> the command node sender type
      * @return the command node
-     * @throws IOException if an error occurs whilst reading the file
-     * @throws RuntimeException if an error occurs whilst lexing or parsing the file
+     * @throws IOException if an error occurs whilst reading, lexing or parsing the file
      */
     public <S> LiteralCommandNode<S> parse(Path path) throws IOException {
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
@@ -128,8 +128,7 @@ public class CommodoreFileReader {
      * @param file the file
      * @param <S> the command node sender type
      * @return the command node
-     * @throws IOException if an error occurs whilst reading the file
-     * @throws RuntimeException if an error occurs whilst lexing or parsing the file
+     * @throws IOException if an error occurs whilst reading, lexing or parsing the file
      */
     public <S> LiteralCommandNode<S> parse(File file) throws IOException {
         return parse(file.toPath());
@@ -163,7 +162,7 @@ public class CommodoreFileReader {
          * @return the reader
          */
         public CommodoreFileReader build() {
-            return new CommodoreFileReader(new ArrayList<>(argumentTypeParsers));
+            return new CommodoreFileReader(new ArrayList<>(this.argumentTypeParsers));
         }
     }
 

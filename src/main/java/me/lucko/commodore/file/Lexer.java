@@ -36,7 +36,10 @@ class Lexer extends AbstractIterator<Token> implements TokenStream {
     Lexer(Reader reader) {
         this.tokenizer = new StreamTokenizer(reader);
         this.tokenizer.resetSyntax();
-        this.tokenizer.wordChars('\u0021', '\u007E'); // all ascii characters
+        // printable ascii and latin-1 characters, except '/' which is reserved for comments
+        this.tokenizer.wordChars('\u0021', '\u002E');
+        this.tokenizer.wordChars('\u0030', '\u007E');
+        this.tokenizer.wordChars('\u00A0', '\u00FF');
         this.tokenizer.quoteChar('"');
         this.tokenizer.whitespaceChars('\u0000', '\u0020');
         "{};".chars().forEach(this.tokenizer::ordinaryChar);

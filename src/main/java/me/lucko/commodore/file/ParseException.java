@@ -28,7 +28,7 @@ package me.lucko.commodore.file;
 /**
  * Exception that is thrown if there was a problem parsing.
  */
-public final class ParseException extends Exception {
+public final class ParseException extends RuntimeException {
     ParseException(String message, int currentLine) {
         super(message + " (at line " + currentLine + ")");
     }

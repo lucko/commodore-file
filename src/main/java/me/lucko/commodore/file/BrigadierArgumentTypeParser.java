@@ -198,7 +198,7 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
         String value = ((Token.StringToken) token).getString();
 
         if (value.equals("min")) {
-            return Float.MIN_VALUE;
+            return -Float.MAX_VALUE;
         }
         if (value.equals("max")) {
             return Float.MAX_VALUE;
@@ -219,7 +219,7 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
         String value = ((Token.StringToken) token).getString();
 
         if (value.equals("min")) {
-            return Double.MIN_VALUE;
+            return -Double.MAX_VALUE;
         }
         if (value.equals("max")) {
             return Double.MAX_VALUE;
@@ -228,7 +228,7 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
         try {
             return Double.parseDouble(value);
         } catch (NumberFormatException e) {
-            throw tokens.createException("Expected double but got " + value);
+            throw tokens.createException("Expected double but got " + value, e);
         }
     }
 }
