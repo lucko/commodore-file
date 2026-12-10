@@ -7,6 +7,7 @@ plugins {
 
 group = 'me.lucko'
 version = '1.1'
+description = 'The commodore file format'
 
 java {
     withSourcesJar()
